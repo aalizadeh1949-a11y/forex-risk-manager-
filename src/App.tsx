@@ -61,18 +61,16 @@ function App() {
     : e - distance * rr
 
   const expectedProfit = lot * distance * rr * contractSize
-
   const money = (value: number) =>
-    value.toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })
-
-  const price = (value: number) =>
-    value.toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 5,
-    })
+  value.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+const price = (value: number) =>
+  value.toLocaleString('en-US', {
+    minimumFractionDigits: symbol === 'EURUSD' ? 5 : 2,
+    maximumFractionDigits: symbol === 'EURUSD' ? 5 : 2,
+  })  
 
   const distanceFormat = (value: number) =>
     value.toLocaleString('en-US', {
