@@ -74,6 +74,12 @@ function App() {
       maximumFractionDigits: 5,
     })
 
+  const distanceFormat = (value: number) =>
+    value.toLocaleString('en-US', {
+      minimumFractionDigits: symbol === 'EURUSD' ? 5 : 2,
+      maximumFractionDigits: symbol === 'EURUSD' ? 5 : 2,
+    })
+
   return (
     <main className="app" dir="rtl">
       <header className="header">
@@ -161,12 +167,12 @@ function App() {
         {basicValid && directionValid && (
           <>
             <div className="result-card highlight"
-  style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-  <span>جهت معامله</span>
-  <strong>
-    {direction === 'Buy' ? 'خرید (Buy)' : 'فروش (Sell)'}
-  </strong>
-</div>
+              style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <span>جهت معامله</span>
+              <strong>
+                {direction === 'Buy' ? 'خرید (Buy)' : 'فروش (Sell)'}
+              </strong>
+            </div>
 
             <div className="result-card">
               <span>مبلغ ریسک مجاز</span>
@@ -175,7 +181,7 @@ function App() {
 
             <div className="result-card">
               <span>فاصله حد ضرر</span>
-              <strong>{money(distance)}</strong>
+              <strong>{distanceFormat(distance)}</strong>
             </div>
 
             <div className="result-card highlight">
