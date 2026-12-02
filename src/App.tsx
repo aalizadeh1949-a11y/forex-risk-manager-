@@ -79,7 +79,7 @@ const price = (value: number) =>
     })
 
   return (
-    <main className="app" dir="rtl">
+    <main className="app" dir="ltr">
       <header className="header">
         <div className="logo">FX</div>
         <div>
