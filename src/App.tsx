@@ -53,24 +53,26 @@ function App() {
     (rawLot + 1e-10) / lotStep
   ) * lotStep
 
-  const actualRisk = lot * distance * contractSize
-  const minimumLotRisk = minLot * distance * contractSize
+  const roundedLot = Number(lot.toFixed(2))
+  const actualRisk = roundedLot * distance * contractSize
 
   const target = direction === 'Buy'
     ? e + distance * rr
     : e - distance * rr
 
-  const expectedProfit = lot * distance * rr * contractSize
+  const expectedProfit = roundedLot * distance * rr * contractSize
+
   const money = (value: number) =>
-  value.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
-const price = (value: number) =>
-  value.toLocaleString('en-US', {
-    minimumFractionDigits: symbol === 'EURUSD' ? 5 : 2,
-    maximumFractionDigits: symbol === 'EURUSD' ? 5 : 2,
-  })  
+    value.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })
+
+  const price = (value: number) =>
+    value.toLocaleString('en-US', {
+      minimumFractionDigits: symbol === 'EURUSD' ? 5 : 2,
+      maximumFractionDigits: symbol === 'EURUSD' ? 5 : 2,
+    })
 
   const distanceFormat = (value: number) =>
     value.toLocaleString('en-US', {
@@ -83,22 +85,22 @@ const price = (value: number) =>
       <header className="header">
         <div className="logo">FX</div>
         <div>
-          <h1>مدیریت ریسک فارکس</h1>
-          <p>محاسبه حجم معامله و کنترل سرمایه</p>
+          <h1>FX Risk Manager</h1>
+          <p>Position Size Calculator & Risk Control</p>
         </div>
       </header>
 
       <section className="panel">
-        <h2>۱. مشخصات معامله</h2>
+        <h2>1. Trade Details</h2>
 
-        <label>نماد معاملاتی</label>
+        <label>Trading Symbol</label>
         <select value={symbol}
           onChange={e => setSymbol(e.target.value)}>
-          <option value="XAUUSD">طلا - XAU/USD</option>
-          <option value="EURUSD">یورو - EUR/USD</option>
+          <option value="XAUUSD">Gold - XAU/USD</option>
+          <option value="EURUSD">Euro - EUR/USD</option>
         </select>
 
-        <label>جهت معامله</label>
+        <label>Trade Direction</label>
         <div className="choices">
           <button
             type="button"
@@ -106,7 +108,7 @@ const price = (value: number) =>
             aria-pressed={direction === 'Buy'}
             onClick={() => setDirection('Buy')}
           >
-            خرید (Buy)
+            Buy
           </button>
 
           <button
@@ -115,119 +117,111 @@ const price = (value: number) =>
             aria-pressed={direction === 'Sell'}
             onClick={() => setDirection('Sell')}
           >
-            فروش (Sell)
+            Sell
           </button>
         </div>
 
-        <label>موجودی حساب (USD)</label>
-        <input type="number" value={balance}
+        <label>Account Balance (USD)</label>
+        <input type="number" min="0" value={balance}
           onChange={e => setBalance(e.target.value)} />
 
-        <label>درصد ریسک معامله (%)</label>
-        <input type="number" step="any" value={riskPercent}
+        <label>Risk Percentage (%)</label>
+        <input type="number" min="0" max="100" step="any" value={riskPercent}
           onChange={e => setRiskPercent(e.target.value)} />
 
-        <label>قیمت ورود</label>
-        <input type="number" step="any" value={entry}
+        <label>Entry Price</label>
+        <input type="number" min="0" step="any" value={entry}
           onChange={e => setEntry(e.target.value)} />
 
-        <label>قیمت حد ضرر (Stop Loss)</label>
-        <input type="number" step="any" value={stop}
+        <label>Stop Loss Price</label>
+        <input type="number" min="0" step="any" value={stop}
           onChange={e => setStop(e.target.value)} />
 
-        <label>نسبت سود به زیان</label>
-        <select value={rewardRisk}
-          onChange={e => setRewardRisk(e.target.value)}>
-          <option value="1">۱ به ۱</option>
-          <option value="2">۱ به ۲</option>
-          <option value="3">۱ به ۳</option>
+        <label>Risk-to-Reward Ratio</label>
+        <select value={rewardRisk} onChange={e => setRewardRisk(e.target.value)}>
+          <option value="1">1:1</option>
+          <option value="2">1:2</option>
+          <option value="3">1:3</option>
         </select>
       </section>
 
       <section className="results">
-        <h2>۲. نتایج محاسبات</h2>
+        <h2>2. Calculation Results</h2>
 
         {!basicValid && (
           <div className="warning">
-            لطفاً تمام اطلاعات را با مقادیر معتبر وارد کنید.
+            Please enter valid values. Balance, prices, and risk must be greater than zero.
+            Risk percentage must not exceed 100%.
           </div>
         )}
 
         {basicValid && !directionValid && (
           <div className="warning">
-            جهت حد ضرر اشتباه است.
-            {direction === 'Buy'
-              ? ' در معامله خرید، حد ضرر باید پایین‌تر از قیمت ورود باشد.'
-              : ' در معامله فروش، حد ضرر باید بالاتر از قیمت ورود باشد.'}
+            Invalid Stop Loss. For a Buy trade, Stop Loss must be below Entry Price.
+            For a Sell trade, Stop Loss must be above Entry Price.
           </div>
         )}
 
         {basicValid && directionValid && (
           <>
-            <div className="result-card highlight"
-              style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <span>جهت معامله</span>
-              <strong>
-                {direction === 'Buy' ? 'خرید (Buy)' : 'فروش (Sell)'}
-              </strong>
+            <div className="result-card highlight">
+              <span>Trade Direction</span>
+              <strong>{direction}</strong>
             </div>
 
             <div className="result-card">
-              <span>مبلغ ریسک مجاز</span>
+              <span>Maximum Allowed Risk</span>
               <strong>${money(riskMoney)}</strong>
             </div>
 
             <div className="result-card">
-              <span>فاصله حد ضرر</span>
+              <span>Stop Loss Distance</span>
               <strong>{distanceFormat(distance)}</strong>
             </div>
 
             <div className="result-card highlight">
-              <span>حجم پیشنهادی معامله</span>
-              <strong>{lot.toFixed(2)} Lot</strong>
+              <span>Recommended Position Size</span>
+              <strong>{roundedLot.toFixed(2)} Lot</strong>
             </div>
 
             <div className="result-card">
-              <span>زیان احتمالی با حجم پیشنهادی</span>
+              <span>Estimated Loss at Suggested Size</span>
               <strong>${money(actualRisk)}</strong>
             </div>
 
             <div className="result-card">
-              <span>قیمت حد سود</span>
+              <span>Take Profit Price</span>
               <strong>{price(target)}</strong>
             </div>
 
             <div className="result-card">
-              <span>سود احتمالی با حجم پیشنهادی</span>
+              <span>Estimated Profit at Suggested Size</span>
               <strong>${money(expectedProfit)}</strong>
             </div>
 
-            {lot < minLot && (
+            {roundedLot < minLot && (
               <div className="warning">
-                معامله با این شرایط مجاز نیست.
-                حجم محاسبه‌شده کمتر از حداقل لات ۰٫۰۱ است.
-                ریسک حداقل لات برابر ${money(minimumLotRisk)} است،
-                در حالی که ریسک مجاز شما ${money(riskMoney)} است.
-                حداقل لات را به اجبار انتخاب نکنید.
+                The calculated position size is below the minimum lot size of 0.01.
+                Do not place this trade at the minimum lot because it would exceed your selected risk.
               </div>
             )}
 
-            {lot >= minLot && (
+            {roundedLot >= minLot && (
               <div className="success">
-                حجم معامله در محدوده ریسک انتخاب‌شده است.
+                Position size calculated. Estimated risk is within your selected risk limit.
               </div>
             )}
 
             <p className="note">
-              محاسبات بدون احتساب کمیسیون، اسپرد و لغزش قیمت است.
-              مشخصات قرارداد و حداقل حجم باید با بروکر تطبیق داده شود.
+              Calculations are estimates and exclude spread, commission, and slippage.
+              Always verify contract specifications with your broker before placing a trade.
             </p>
           </>
         )}
       </section>
 
       <footer>
-        ابزار آموزشی مدیریت ریسک | نسخه آزمایشی ۲
+        FX Risk Manager | Use a demo account for practice
       </footer>
     </main>
   )
