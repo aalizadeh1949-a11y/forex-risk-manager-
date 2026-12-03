@@ -27,9 +27,18 @@ select {
 }
 
 .app {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
   width: min(100% - 32px, 1050px);
   margin: 40px auto;
   direction: ltr;
+  align-items: start;
+}
+
+.header,
+footer {
+  grid-column: 1 / -1;
 }
 
 .header {
@@ -37,7 +46,7 @@ select {
   align-items: center;
   gap: 18px;
   padding: 28px 32px;
-  margin-bottom: 26px;
+  margin-bottom: 2px;
   color: white;
   background: linear-gradient(120deg, #102a43, #164e63);
   border-radius: 16px;
@@ -72,8 +81,10 @@ select {
 
 .panel,
 .results {
+  min-width: 0;
+  width: 100%;
   padding: 30px;
-  margin-bottom: 24px;
+  margin-bottom: 0;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 16px;
@@ -228,8 +239,9 @@ footer {
   font-size: 13px;
 }
 
-@media (max-width: 650px) {
+@media (max-width: 768px) {
   .app {
+    grid-template-columns: 1fr;
     width: min(100% - 20px, 1050px);
     margin: 16px auto;
   }
